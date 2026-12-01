@@ -229,9 +229,6 @@
   <div class="wrap">
     <h2>Live</h2>
     <ul class="dates">
-      <li><span class="d">Mon 9 Nov</span><span class="v">The Tunnels<span>Aberdeen</span></span><a class="btn" href="https://www.seetickets.com/event/becky-sikasa/the-tunnels/3612073">Tickets</a></li>
-      <li><span class="d">Tue 10 Nov</span><span class="v">The Caves<span>Edinburgh</span></span><a class="btn" href="https://432p.seetickets.com/event/becky-sikasa/the-caves/3612113">Tickets</a></li>
-      <li><span class="d">Thu 12 Nov</span><span class="v">The Rum Shack<span>Glasgow</span></span><a class="btn" href="https://www.seetickets.com/event/becky-sikasa/the-rum-shack/3635397">Tickets</a></li>
       <li><span class="d">Tue 8 Dec</span><span class="v">Kulturkirche<span>Cologne, Germany</span></span><a class="btn" href="#">Tickets</a></li>
     </ul>
   </div>
@@ -298,14 +295,14 @@
   if(jf){jf.addEventListener('submit',async function(e){
     e.preventDefault();
     var email=jf.email.value.trim(),btn=jf.querySelector('button');
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){jm.textContent='That email doesn\u2019t look right.';return;}
-    btn.disabled=true;jm.textContent='One moment\u2026';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){jm.textContent='That email doesn’t look right.';return;}
+    btn.disabled=true;jm.textContent='One moment…';
     try{
       var r=await fetch(JOIN_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,website:jf.website.value,page:location.href,locale:navigator.language})});
       var d=await r.json();
-      if(d.ok){jf.classList.add('done');jm.textContent='You\u2019re on the list. Thank you.';}
+      if(d.ok){jf.classList.add('done');jm.textContent='You’re on the list. Thank you.';}
       else{jm.textContent=d.error||'Something went wrong. Please try again.';btn.disabled=false;}
-    }catch(x){jm.textContent='Couldn\u2019t reach the list just now. Please try again.';btn.disabled=false;}
+    }catch(x){jm.textContent='Couldn’t reach the list just now. Please try again.';btn.disabled=false;}
   });}
   /* sticky bar after the hero */
   var bar2=document.getElementById('bar2'),hero=document.querySelector('.film');
