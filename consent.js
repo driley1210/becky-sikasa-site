@@ -4,9 +4,14 @@
   var IDS = {
     meta:   '942667448597117',
     tiktok: 'D4I7OQRC77UBQQ2RB03G',
-    google: ''            // e.g. 'AW-123456789' (Google Ads) or 'G-XXXXXXX' (GA4). Leave empty to disable.
+    gtm:    'GTM-MV5KP58C' // Google Tag Manager container. GA4 (G-435KKQ6SBV) and any other Google tags are managed inside it.
   };
   var KEY='bs_consent_v1';
+
+  /* Google consent mode: everything denied until the visitor accepts. */
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments)}
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});
 
   function get(){ try{return localStorage.getItem(KEY)}catch(e){return null} }
   function set(v){ try{localStorage.setItem(KEY,v)}catch(e){} }
@@ -27,14 +32,14 @@
     var s=d.createElement("script");s.type="text/javascript",s.async=!0,s.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(s,a)};
     ttq.load(id); ttq.page();}(window,document,'ttq');
   }
-  function loadGoogle(id){
+  function loadGTM(id){
     if(!id) return;
-    var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);
-    window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;
-    gtag('js',new Date()); gtag('config',id);
+    gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
+    window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+    var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+id;document.head.appendChild(s);
   }
   var loaded=false;
-  function loadAll(){ if(loaded) return; loaded=true; loadMeta(IDS.meta); loadTikTok(IDS.tiktok); loadGoogle(IDS.google); }
+  function loadAll(){ if(loaded) return; loaded=true; loadMeta(IDS.meta); loadTikTok(IDS.tiktok); loadGTM(IDS.gtm); }
 
   /* banner */
   var css='.ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:200;max-width:560px;margin:0 auto;padding:18px 20px;background:rgba(5,6,8,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(239,230,214,.25);border-radius:18px;color:#EFE6D6;font-family:"EB Garamond",Garamond,serif;font-size:17px;line-height:1.4;transform:translateY(20px);opacity:0;transition:opacity .4s,transform .4s}'
@@ -60,6 +65,13 @@
   else if(c==='none'){ /* nothing */ }
   else if(gpc){ set('none'); }
   else { banner(); }
+
+  /* mailing-list sign-up: tell Tag Manager when the join form succeeds */
+  var jf=document.getElementById('join');
+  if(jf && window.MutationObserver){
+    var sent=false;
+    new MutationObserver(function(){ if(!sent && jf.classList.contains('done')){ sent=true; window.dataLayer.push({event:'mailing_list_signup'}); } }).observe(jf,{attributes:true,attributeFilter:['class']});
+  }
 
   /* footer "Cookie settings" link reopens the choice */
   document.addEventListener('click',function(e){
