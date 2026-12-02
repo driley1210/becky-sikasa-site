@@ -110,7 +110,8 @@
 </footer>
 
 <script>
-/* Openstage sign-up embed: answer its hail, then forward its events to Tag Manager and the ad pixels.
+/* Openstage sign-up embed: answer its hail, then forward its events to Tag Manager.
+   Meta Lead/CompleteRegistration are sent by Openstage's own pixel integration, so no direct fbq call here (it would double-count).
    Everything here is inert until the visitor accepts cookies (consent.js loads the tags). */
 window.addEventListener('message', function (e) {
   if (e.origin !== 'https://beckysikasa.hq.fan' || !e.data) return;
@@ -121,7 +122,6 @@ window.addEventListener('message', function (e) {
     window.dataLayer.push({ event: name, openstage: params });
     if (name === 'os_landing2_signup_completed') {
       window.dataLayer.push({ event: 'mailing_list_signup' });
-      try { if (typeof fbq === 'function') fbq('track', 'Lead'); } catch (x) {}
       try { if (window.ttq && ttq.track) ttq.track('SubmitForm'); } catch (x) {}
     }
   }
