@@ -165,9 +165,9 @@
     .live{padding-top:48px}
   }
   .sr{position:absolute;left:-9999px}
-  .join{display:block;max-width:520px}
-  .join .small{font-size:16px;opacity:.65;margin-top:14px;max-width:40ch}
-  .join .small a{text-decoration:underline}
+  .join{display:block;max-width:480px;width:100%}
+  .join iframe{display:block;width:100%;height:470px;border:0;background:var(--black);color-scheme:normal}
+  @media(max-width:480px){.join iframe{height:520px}}
 </style>
 </head>
 <body>
@@ -248,9 +248,7 @@
   <div class="wrap">
     <h2>Letters</h2>
     <div class="join" id="join">
-      <p>News about music, shows and merch, straight from Becky.</p>
-      <a class="btn fill" id="join-link" href="https://beckysikasa.hq.fan/mailinglist" target="_blank" rel="noopener">Join the list</a>
-      <p class="small">Unsubscribe any time. <a href="privacy.html">Privacy</a>.</p>
+      <iframe id="join-frame" src="https://beckysikasa.hq.fan/mailinglist?embed=1" title="Join Becky Sikasa's mailing list" loading="lazy" allow="clipboard-write; web-share; fullscreen" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
     </div>
   </div>
 </section>
@@ -292,14 +290,25 @@
   checkAuto();
   tap.addEventListener('click',function(){vid.play().then(function(){document.querySelector('.film').classList.remove('noplay')}).catch(function(){});});
 
-  /* mailing list: link out to the Openstage sign-up page; log the click for GTM */
-  var jl=document.getElementById('join-link');
-  if(jl){jl.addEventListener('click',function(){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'mailing_list_click'});});}
   /* sticky bar after the hero */
   var bar2=document.getElementById('bar2'),hero=document.querySelector('.film');
   function onS(){ bar2.classList.toggle('on', window.scrollY>40); }
   window.addEventListener('scroll',onS,{passive:true}); onS();
 })();
+</script>
+<script>
+/* Openstage sign-up embed: answer its hail, then forward its events to Tag Manager.
+   GTM only loads after cookie consent (see consent.js), so nothing is tracked without it. */
+window.addEventListener('message', function (e) {
+  if (e.origin !== 'https://beckysikasa.hq.fan' || !e.data) return;
+  if (e.data.type === 'fanhq-embed:hail') e.source.postMessage({ type: 'fanhq-embed:hailing-frequencies-open' }, e.origin);
+  if (e.data.type === 'fanhq-embed:event') {
+    var name = e.data.event, params = e.data.params || {};
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: name, openstage: params });
+    if (name === 'os_landing2_signup_completed') window.dataLayer.push({ event: 'mailing_list_signup' });
+  }
+});
 </script>
 <script src="consent.js" defer></script>
 </body>
